@@ -10,6 +10,15 @@ that PR tags and publishes the release.
 
 ## [Unreleased]
 
+## 2026-12-07 (codeql-action 4.39.5, harden-runner 2.23.0)
+
+### Changed
+
+- `github/codeql-action` baseline pin bumped to v4.39.5
+  (`915412ff23e8b7659517e607487dbeae018f2934`), matching gh-factory's own `codeql.yml`.
+- gh-factory's own workflows now pin `step-security/harden-runner` v2.23.0
+  (`aebdcf6156ab6691adf63218240e476564a1ed4c`).
+
 ## 2026-11-12 (block egress on release and mutation)
 
 ### Changed
