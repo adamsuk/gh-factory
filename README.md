@@ -371,11 +371,9 @@ new caller's first release as the real test. Artifact attestations also need a G
 supports them (public repos on any plan; private repos need GitHub Enterprise Cloud per GitHub's
 pricing page -- confirm against current docs before relying on it). The release is created as a
 draft, the archive is uploaded to it, and only then is it published, so this works with immutable
-releases too. The attest step is `continue-on-error`, so once the permissions/plan question is
-settled for a caller, one still missing them keeps its release and archive but shows a warning
-instead of a red run. **Publishing is not gated on attestation succeeding** -- this is deliberate:
-every caller still gets its release and archive even without a verified attestation, rather than no
-release at all. A rerun after a partial failure resumes the same draft and re-uploads (`--clobber`);
+releases too. The attest step is required: a caller still missing the permissions or plan gets a red run and a
+draft release with its archive. **Publishing waits on attestation succeeding**, so no release ships
+without provenance. A rerun after a partial failure resumes the same draft and re-uploads (`--clobber`);
 a tag that already exists on a different commit is left alone as unrelated.
 
 Why a release PR and not a direct commit: the `factory-main` ruleset blocks pushes to main, and

@@ -10,6 +10,12 @@ that PR tags and publishes the release.
 
 ## [Unreleased]
 
+## 2026-12-10 (attestation blocks the release)
+
+### Changed
+
+- `release.yml`: the "Attest the source archive" step no longer sets `continue-on-error`, so a failed attestation fails the run and the publish step is skipped, leaving a draft release. Callers must grant `id-token: write` and `attestations: write` and be on a plan that supports attestations (adamsuk/software-factory#229).
+
 ## 2026-12-07 (codeql-action 4.39.5, harden-runner 2.23.0)
 
 ### Changed
