@@ -10,6 +10,15 @@ that PR tags and publishes the release.
 
 ## [Unreleased]
 
+## 2026-12-11 (test-assertions check)
+
+### Added
+
+- Reusable `test-assertions.yml` workflow (also run on gh-factory's own pull requests): fails a PR that
+  deletes or moves an existing test file, or adds a skip/xfail marker to an existing test file. New tests
+  and new test files stay allowed; the `allow-test-change` label lets the maintainer approve a deliberate
+  change (adamsuk/software-factory#113).
+
 ## 2026-12-07 (codeql-action 4.39.5, harden-runner 2.23.0)
 
 ### Changed
