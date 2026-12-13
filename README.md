@@ -342,6 +342,18 @@ jobs:
     # with: { changelog_file: CHANGELOG.md, skip_label: skip-changelog, skip_authors: "dependabot[bot]" }
 ```
 
+## Reusable test-assertions check
+
+[`.github/workflows/test-assertions.yml`](.github/workflows/test-assertions.yml) fails a PR that
+deletes or moves an existing test file, or adds a skip/xfail marker to an existing test file. New
+tests are allowed. The `allow-test-change` label bypasses it. Use it from any repo:
+
+```yaml
+jobs:
+  test-assertions:
+    uses: adamsuk/gh-factory/.github/workflows/test-assertions.yml@<commit-sha> # vX.Y.Z
+```
+
 ## Releases and the PR title check
 
 gh-factory releases itself: [`auto-release.yml`](.github/workflows/auto-release.yml) calls the

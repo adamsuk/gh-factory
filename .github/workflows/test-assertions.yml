@@ -1,0 +1,106 @@
+name: Test assertions
+
+# Fails a pull request whose diff deletes (or renames away) an existing test file, or adds a skip
+# marker to an existing test file. Adding a new test, or a new test file, is always allowed.
+# Generic and reusable: other repos call it with
+#   jobs:
+#     test-assertions:
+#       uses: adamsuk/gh-factory/.github/workflows/test-assertions.yml@<commit-sha> # vX.Y.Z
+# It also checks this repo's own PRs. A maintainer who approves a deliberate change applies the
+# `allow-test-change` label (or whatever `allow_label` names).
+on:
+  merge_group:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_call:
+    inputs:
+      allow_label:
+        type: string
+        default: allow-test-change
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  test-assertions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            api.github.com:443
+      - name: Check no existing test was skipped or deleted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          ALLOW_LABEL: ${{ inputs.allow_label || 'allow-test-change' }}
+        run: |
+          if [ -z "$PR" ]; then
+            echo "Not a pull request; nothing to check."
+            exit 0
+          fi
+          if jq -e --arg l "$ALLOW_LABEL" 'index($l) != null' <<< "$LABELS" > /dev/null; then
+            echo "Skipped: '$ALLOW_LABEL' label is set."
+            exit 0
+          fi
+          FILES_JSON=$(gh api --paginate "repos/$REPO/pulls/$PR/files" | jq -s 'add // []')
+          export FILES_JSON
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import sys
+
+          TEST_PATH = re.compile(
+              r"(^|/)(tests?|__tests__|spec)/"
+              r"|(^|/)test[_-][^/]*$"
+              r"|[_-]tests?\.[^/]+$"
+              r"|\.(test|spec)\.[^/]+$"
+          )
+          SKIP = re.compile(
+              r"pytest\.mark\.(skip|skipif|xfail)\b"
+              r"|\bpytest\.(skip|xfail)\("
+              r"|\bunittest\.(skip|skipIf|skipUnless|expectedFailure)\b"
+              r"|\b(it|test|describe|context)\.skip\b"
+              r"|\b(xit|xtest|xdescribe)\("
+              r"|\bt\.Skip(f|Now)?\("
+              r"|#\[ignore\b"
+              r"|@(Disabled|Ignore)\b"
+              r"|^\s*(skip|xfail)\b"
+          )
+
+
+          def is_test(path):
+              return bool(path and TEST_PATH.search(path))
+
+
+          def main():
+              problems = []
+              for f in json.loads(os.environ["FILES_JSON"]):
+                  name = f["filename"]
+                  status = f["status"]
+                  if status == "removed" and is_test(name):
+                      problems.append(f"deleted test file {name}")
+                  elif status == "renamed" and is_test(f.get("previous_filename")):
+                      if not is_test(name):
+                          problems.append(f"moved test file {f['previous_filename']} out of the tests ({name})")
+                  if status in ("modified", "renamed", "changed") and is_test(name):
+                      for line in (f.get("patch") or "").splitlines():
+                          if line.startswith("+") and not line.startswith("+++") and SKIP.search(line[1:]):
+                              problems.append(f"skip marker added in {name}: {line[1:].strip()}")
+              if not problems:
+                  print("No existing test was skipped or deleted.")
+                  return 0
+              for p in problems:
+                  print(f"::error::{p}")
+              print("Changing existing tests needs the maintainer; they can apply the allow label.")
+              return 1
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+          PY
