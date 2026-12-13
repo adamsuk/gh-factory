@@ -5,5 +5,5 @@ actions/checkout:
   sha: 3d3c42e5aac5ba805825da76410c181273ba90b1
   version: v7.0.1
 github/codeql-action:
-  sha: 915412ff23e8b7659517e607487dbeae018f2934
-  version: v4.39.5
+  sha: 819595899d1cfe1cc8699600736abce75d59edb3
+  version: v4.39.6
