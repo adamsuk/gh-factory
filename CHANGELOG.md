@@ -10,33 +10,35 @@ that PR tags and publishes the release.
 
 ## [Unreleased]
 
-## 2026-12-14 (attestation blocks the release)
+## [0.8.0] - 2026-12-14
 
-### Changed
+### 2026-12-14 (attestation blocks the release)
+
+#### Changed
 
 - `release.yml`: the "Attest the source archive" step no longer sets `continue-on-error`, so a failed attestation fails the run and the publish step is skipped, leaving a draft release. Callers must grant `id-token: write` and `attestations: write` and be on a plan that supports attestations (adamsuk/software-factory#229).
 
-## 2026-12-11 (test-assertions check)
+### 2026-12-11 (test-assertions check)
 
-### Added
+#### Added
 
 - Reusable `test-assertions.yml` workflow (also run on gh-factory's own pull requests): fails a PR that
   deletes or moves an existing test file, or adds a skip/xfail marker to an existing test file. New tests
   and new test files stay allowed; the `allow-test-change` label lets the maintainer approve a deliberate
   change (adamsuk/software-factory#113).
 
-## 2026-12-07 (codeql-action 4.39.5, harden-runner 2.23.0)
+### 2026-12-07 (codeql-action 4.39.5, harden-runner 2.23.0)
 
-### Changed
+#### Changed
 
 - `github/codeql-action` baseline pin bumped to v4.39.5
   (`915412ff23e8b7659517e607487dbeae018f2934`), matching gh-factory's own `codeql.yml`.
 - gh-factory's own workflows now pin `step-security/harden-runner` v2.23.0
   (`aebdcf6156ab6691adf63218240e476564a1ed4c`).
 
-## 2026-11-12 (block egress on release and mutation)
+### 2026-11-12 (block egress on release and mutation)
 
-### Changed
+#### Changed
 
 - `release.yml` and `mutation.yml` now run Harden-Runner with `egress-policy: block`, with `allowed-endpoints` copied from the audited runs [43238355252](https://github.com/adamsuk/gh-factory/actions/runs/43238355252) (publish path, v0.7.1) and [43237826346](https://github.com/adamsuk/gh-factory/actions/runs/43237826346). `AUDIT_UNTIL_LOGGED` in `tests/test_harden_runner_block.py` is now empty, so every gh-factory workflow with a step blocks egress (adamsuk/software-factory#321). Other repos that call `release.yml` at a pinned SHA are unaffected until they move the pin.
 
