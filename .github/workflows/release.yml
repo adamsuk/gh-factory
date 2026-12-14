@@ -45,10 +45,9 @@ name: Release
 #    plan that supports them (public repos on any plan; private repos need GitHub Enterprise Cloud
 #    per GitHub's pricing page -- confirm against current docs before relying on it). Treat both the
 #    permissions and the plan as required, and a new caller's first release as the real test. The
-#    attest step has `continue-on-error: true`: once the permissions/plan question is settled for a
-#    given caller, a caller that still lacks them gets its release and archive, with only the
-#    attestation silently skipped (a warning on that step, not a red run). The archive upload itself
-#    is not best effort.
+#    attest step is not best effort: it has no `continue-on-error`, and publishing (below) only runs
+#    after it succeeds. A caller that lacks the permissions or plan gets a red run and a draft
+#    release with its archive, never a published release without provenance.
 on:
   workflow_call:
     inputs:
@@ -349,17 +348,14 @@ jobs:
           echo "path=$path" >> "$GITHUB_OUTPUT"
       - name: Attest the source archive
         if: steps.release.outputs.tag != ''
-        # Best effort, by design: publishing (below) does not wait on this succeeding. A release can
-        # exist with its archive but no verified attestation for a caller whose permissions or plan
-        # do not support it. That is the deliberate trade-off -- every caller still gets its release
-        # -- over a stricter one where no release ships without provenance.
-        continue-on-error: true
+        # Required: no `continue-on-error`, so a failed attestation fails the job and the publish
+        # step below (default success-gated `if`) is skipped. No release ships without provenance.
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: ${{ steps.archive.outputs.path }}
       # Last, and only if the upload above actually succeeded: publishing makes the draft (and its
       # tag) final. Immutable-release callers accept the asset because it was uploaded pre-publish.
-      # Not gated on the attest step above succeeding -- see its comment for why.
+      # Gated on the attest step above succeeding: no `always()` or `failure()` in the `if`.
       - name: Publish the release
         if: steps.release.outputs.tag != ''
         env:
