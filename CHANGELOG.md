@@ -8,13 +8,13 @@ automatic: after a `feat`, `fix`, `perf` or breaking change merges, the release 
 `chore(release): vX.Y.Z` PR that moves those entries under `## [X.Y.Z] - YYYY-MM-DD`, and merging
 that PR tags and publishes the release.
 
+## [Unreleased]
+
 ## 2026-12-14 (attestation blocks the release)
 
 ### Changed
 
 - `release.yml`: the "Attest the source archive" step no longer sets `continue-on-error`, so a failed attestation fails the run and the publish step is skipped, leaving a draft release. Callers must grant `id-token: write` and `attestations: write` and be on a plan that supports attestations (adamsuk/software-factory#229).
-
-## [Unreleased]
 
 ## 2026-12-11 (test-assertions check)
 
